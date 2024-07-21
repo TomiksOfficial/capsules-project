@@ -11,7 +11,10 @@ public class Capsule {
     @GeneratedValue
     private Long id;
     private String name;
+
+    @Column(columnDefinition = "VARCHAR(4096)")
     private String content;
+
     private boolean moderated;
     private java.sql.Date created_date;
     private java.sql.Date open_date;
