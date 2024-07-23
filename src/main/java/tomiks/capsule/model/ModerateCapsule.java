@@ -8,7 +8,7 @@ import lombok.Data;
 @Table(name = "moderated_capsules")
 public class ModerateCapsule {
     @Id
-    @GeneratedValue
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     @Column(columnDefinition = "VARCHAR(1024)")
