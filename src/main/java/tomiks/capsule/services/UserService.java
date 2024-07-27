@@ -28,10 +28,9 @@ public class UserService implements UserDetailsService {
 
     @Autowired
     private PasswordEncoder passwordEncoder;
+
     @Autowired
     private RoleRepository roleRepository;
-//    @Autowired
-//    private RoleRepository roleRepository;
 
     public boolean registerUser(User user) {
 
@@ -39,11 +38,6 @@ public class UserService implements UserDetailsService {
         {
             return false;
         }
-
-//        Role role = new Role();
-//        role.setName("ROLE_USER");
-
-//        roleRepository.save(role);
 
         user.setRoles(Collections.singleton(roleRepository.findRoleByName("ROLE_USER").orElse(new Role("ROLE_USER"))));
         user.setPassword(passwordEncoder.encode(user.getPassword()));
