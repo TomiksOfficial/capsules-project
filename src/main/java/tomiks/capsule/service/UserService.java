@@ -1,6 +1,5 @@
-package tomiks.capsule.services;
+package tomiks.capsule.service;
 
-import lombok.AllArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
@@ -9,6 +8,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import tomiks.capsule.model.User;
 import tomiks.capsule.model.auth.Role;
+import tomiks.capsule.model.auth.UserRequestRegister;
 import tomiks.capsule.repository.RoleRepository;
 import tomiks.capsule.repository.UserRepository;
 
@@ -32,24 +32,32 @@ public class UserService implements UserDetailsService {
     @Autowired
     private RoleRepository roleRepository;
 
-    public boolean registerUser(User user) {
+    public boolean registerUser(UserRequestRegister user) {
 
-        if (userRepository.findByEmail(user.getEmail()).isPresent())
-        {
+        if (userRepository.findByEmailOrUsername(user.getEmail(), user.getUsername()).isPresent()) {
             return false;
         }
 
-        user.setRoles(Collections.singleton(roleRepository.findRoleByName("ROLE_USER").orElse(new Role("ROLE_USER"))));
-        user.setPassword(passwordEncoder.encode(user.getPassword()));
+        User newUser = new User();
+        newUser.setUsername(user.getUsername());
+        newUser.setEmail(user.getEmail());
+        newUser.setPassword(passwordEncoder.encode(user.getPassword()));
 
-        userRepository.save(user);
+        newUser.setRoles(Collections.singleton(roleRepository.findRoleByName("ROLE_USER").orElse(new Role("ROLE_USER"))));
+//        user.setPassword(passwordEncoder.encode(user.getPassword()));
+
+        userRepository.save(newUser);
 
         return true;
     }
 
+    public User getUserByEmailOrUsername(String login) {
+        return userRepository.findByEmailOrUsername(login, login).orElse(null);
+    }
+
     @Override
-    public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
-        return userRepository.findByEmail(email).orElseThrow(() -> new UsernameNotFoundException(email));
+    public UserDetails loadUserByUsername(String login) throws UsernameNotFoundException {
+        return userRepository.findByEmailOrUsername(login, login).orElseThrow(() -> new UsernameNotFoundException(login));
     }
 
 }

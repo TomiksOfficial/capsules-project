@@ -3,7 +3,7 @@ package tomiks.capsule.model.auth;
 import lombok.Getter;
 
 @Getter
-public class LoginRequest {
-    private String username;
+public class UserRequestLogin {
+    private String login;
     private String password;
 }

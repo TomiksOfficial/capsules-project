@@ -1,6 +1,7 @@
 package tomiks.capsule.model.auth;
 
 import com.fasterxml.jackson.annotation.JsonBackReference;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 import lombok.Data;
@@ -24,13 +25,13 @@ public class Role implements GrantedAuthority {
     @Column(nullable = false, name = "name", unique = true)
     private String name;
 
-//    @Transient
+//  На возможный будущий функционал админки
     @ManyToMany(mappedBy = "roles")
     @JsonIgnoreProperties("roles")
+    @JsonIgnore
     private Set<User> users;
 
     public Role(String name) {
-//        this.id = id;
         this.name = name;
     }
 
