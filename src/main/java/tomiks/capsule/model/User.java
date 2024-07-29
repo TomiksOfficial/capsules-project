@@ -35,13 +35,6 @@ public class User implements UserDetails {
     @Column(unique = true)
     private String email;
 
-/*
-    Предполагал вручную хранить название роли и в будущем проверять по ENUM или т.п.
-    но нашёл вариант получше
-
-    private String role;
-*/
-
     private int count_capsule = 0;
     private boolean blocked = false;
     private Date registration_date = new Date(System.currentTimeMillis());

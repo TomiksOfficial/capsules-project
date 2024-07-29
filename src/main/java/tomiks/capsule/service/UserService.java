@@ -44,7 +44,6 @@ public class UserService implements UserDetailsService {
         newUser.setPassword(passwordEncoder.encode(user.getPassword()));
 
         newUser.setRoles(Collections.singleton(roleRepository.findRoleByName("ROLE_USER").orElse(new Role("ROLE_USER"))));
-//        user.setPassword(passwordEncoder.encode(user.getPassword()));
 
         userRepository.save(newUser);
 

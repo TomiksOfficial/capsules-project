@@ -49,7 +49,6 @@ public class SecurityConfig {
                                 "/api/login"
                         )
                         .permitAll()
-//                        .requestMatchers("/{userId}").hasRole("MODERATOR")
                         .anyRequest().authenticated())
                 .formLogin(AbstractAuthenticationFilterConfigurer::disable)
                 .logout(LogoutConfigurer::disable)
@@ -72,14 +71,8 @@ public class SecurityConfig {
         return provider;
     }
 
-//    @Bean
-//    AuthenticationManager authenticationManager(AuthenticationConfiguration authenticationConfiguration) throws Exception {
-//        return authenticationConfiguration.getAuthenticationManager();
-//    }
-
     @Bean
     public RoleHierarchy roleHierarchy() {
-//        return RoleHierarchyImpl.fromHierarchy("ROLE_ADMIN > ROLE_MODERATOR and ROLE_MODERATOR > ROLE_USER");
         return RoleHierarchyImpl.withDefaultRolePrefix()
                 .role("ADMIN").implies("MODERATOR")
                 .role("MODERATOR").implies("USER")

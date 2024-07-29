@@ -14,17 +14,6 @@ public class RegisterController {
 
     private final UserService userService;
 
-//    @GetMapping("/register")
-//    public String openRegisterPage(Model model) {
-//        model.addAttribute("user", new User());
-//        return "register";
-//    }
-//
-//    @PostMapping("/register")
-//    public String registerUser(@ModelAttribute User user) {
-//        return userService.registerUser(user) ? "redirect:/login" : "redirect:/register";
-//    }
-
     @PostMapping("/register")
     public ResponseEntity<String> registerUser(@RequestBody UserRequestRegister user) {
         return userService.registerUser(user) ? ResponseEntity.ok("SUCCESS") : ResponseEntity.badRequest().body("FAILURE");
