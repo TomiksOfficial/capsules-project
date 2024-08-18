@@ -32,6 +32,12 @@ public class UserService implements UserDetailsService {
     @Autowired
     private RoleRepository roleRepository;
 
+    /**
+     * Регистрация пользователя через UserRequestRegister
+     *
+     * @param user Данные пользователя для регистрации
+     * @return Успешность регистрации пользователя true/false
+     */
     public boolean registerUser(UserRequestRegister user) {
 
         if (userRepository.findByEmailOrUsername(user.getEmail(), user.getUsername()).isPresent()) {
@@ -50,6 +56,11 @@ public class UserService implements UserDetailsService {
         return true;
     }
 
+    /**
+     * Получение данных пользователя по логину или эмайлу
+     * @param login эмайл или логин пользователя
+     * @return возвращает пользователя
+     */
     public User getUserByEmailOrUsername(String login) {
         return userRepository.findByEmailOrUsername(login, login).orElse(null);
     }
