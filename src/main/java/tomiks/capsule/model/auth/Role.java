@@ -26,7 +26,7 @@ public class Role implements GrantedAuthority {
     private String name;
 
 //  На возможный будущий функционал админки
-    @ManyToMany(mappedBy = "roles")
+    @ManyToMany(mappedBy = "roles", fetch = FetchType.EAGER)
     @JsonIgnoreProperties("roles")
     @JsonIgnore
     private Set<User> users;
