@@ -5,6 +5,7 @@ import org.springframework.stereotype.Service;
 import tomiks.capsule.model.User;
 import tomiks.capsule.model.capsule.Capsule;
 import tomiks.capsule.model.capsule.CapsuleRequest;
+import tomiks.capsule.model.capsule.CapsuleRequestDelete;
 import tomiks.capsule.repository.CapsuleRepository;
 import tomiks.capsule.repository.UserRepository;
 
@@ -62,5 +63,14 @@ public class CapsuleService {
         }
 
         return capsuleRepository.findCapsulesByUser(user);
+    }
+
+    public Capsule deleteCapsule(CapsuleRequestDelete capsule, User user) {
+
+        if (user == null || capsule == null) {
+            return null;
+        }
+
+        return capsuleRepository.deleteCapsuleById(capsule.getCapsuleId(), user.getId());
     }
 }

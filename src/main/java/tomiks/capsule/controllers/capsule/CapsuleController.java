@@ -8,6 +8,7 @@ import tomiks.capsule.config.roles.UserRole;
 import tomiks.capsule.model.User;
 import tomiks.capsule.model.capsule.Capsule;
 import tomiks.capsule.model.capsule.CapsuleRequest;
+import tomiks.capsule.model.capsule.CapsuleRequestDelete;
 import tomiks.capsule.service.CapsuleService;
 
 import java.util.List;
@@ -34,5 +35,14 @@ public class CapsuleController {
                 (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal() : null;
 
         return self ? ResponseEntity.ok(capsuleService.getSelfCapsules(user)) : ResponseEntity.ok(capsuleService.getSendCapsules(user));
+    }
+
+    @UserRole
+    @PostMapping("/v1/delete_capsule")
+    public ResponseEntity<Capsule> DeleteCapsule(@RequestBody CapsuleRequestDelete capsule) {
+        User user = SecurityContextHolder.getContext().getAuthentication().getPrincipal() instanceof User ?
+                (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal() : null;
+
+        return ResponseEntity.ok(capsuleService.deleteCapsule(capsule, user));
     }
 }
