@@ -3,15 +3,14 @@ package tomiks.capsule.controllers.capsule;
 import lombok.AllArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import tomiks.capsule.config.roles.UserRole;
 import tomiks.capsule.model.User;
 import tomiks.capsule.model.capsule.Capsule;
 import tomiks.capsule.model.capsule.CapsuleRequest;
 import tomiks.capsule.service.CapsuleService;
+
+import java.util.List;
 
 @RestController
 @AllArgsConstructor
@@ -26,5 +25,14 @@ public class CapsuleController {
                 (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal() : null;
 
         return ResponseEntity.ok(capsuleService.createCapsule(capsule, user));
+    }
+
+    @UserRole
+    @GetMapping("/v1/get_capsules")
+    public ResponseEntity<List<Capsule>> GetCapsules(@RequestParam(value = "self", defaultValue = "false") Boolean self) {
+        User user = SecurityContextHolder.getContext().getAuthentication().getPrincipal() instanceof User ?
+                (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal() : null;
+
+        return self ? ResponseEntity.ok(capsuleService.getSelfCapsules(user)) : ResponseEntity.ok(capsuleService.getSendCapsules(user));
     }
 }

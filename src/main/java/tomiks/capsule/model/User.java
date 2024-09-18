@@ -1,21 +1,17 @@
 package tomiks.capsule.model;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import com.fasterxml.jackson.annotation.JsonManagedReference;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
-import lombok.NoArgsConstructor;
-import org.hibernate.annotations.Cascade;
 import org.hibernate.annotations.UuidGenerator;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 import tomiks.capsule.model.auth.Role;
 
 import java.sql.Date;
-import java.util.*;
+import java.util.Collection;
+import java.util.Set;
 
 @Data
 @Entity
@@ -45,7 +41,7 @@ public class User implements UserDetails {
 
     private Date last_login_date = null;
 
-    @ManyToMany(fetch = FetchType.EAGER, cascade = { CascadeType.MERGE, CascadeType.PERSIST })
+    @ManyToMany(fetch = FetchType.EAGER, cascade = {CascadeType.MERGE, CascadeType.PERSIST})
     @JoinTable(
             name = "customers_roles_connector",
             joinColumns = @JoinColumn(name = "customer_id"),
