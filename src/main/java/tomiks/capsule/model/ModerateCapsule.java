@@ -2,6 +2,7 @@ package tomiks.capsule.model;
 
 import jakarta.persistence.*;
 import lombok.Data;
+import tomiks.capsule.model.capsule.Capsule;
 
 @Data
 @Entity
