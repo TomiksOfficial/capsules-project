@@ -13,11 +13,11 @@ public class CapsuleRequest {
 
     private Integer type;
 
-    private String url;
+    private String url = "";
 
 //    private User user;
 
-    private Long target;
+    private Long target = null;
 
     public boolean isValid() {
         return name != null &&

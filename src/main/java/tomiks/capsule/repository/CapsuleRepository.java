@@ -15,4 +15,6 @@ public interface CapsuleRepository extends JpaRepository<Capsule, Long> {
 
     @Query(value = "DELETE FROM capsules WHERE id = :id AND user_id = :userId AND open_date < CURRENT_DATE RETURNING *;", nativeQuery = true)
     Capsule deleteCapsuleById(Long id, Long userId);
+
+    Capsule findCapsuleByUrl(String url);
 }
