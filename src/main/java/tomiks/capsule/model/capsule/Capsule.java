@@ -19,6 +19,7 @@ public class Capsule {
     private String content;
 
     private boolean moderated;
+    private boolean edited = true;
     private java.sql.Date created_date;
     private java.sql.Date open_date;
 

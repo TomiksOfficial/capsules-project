@@ -5,21 +5,23 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import tomiks.capsule.config.ReactConfig;
+import tomiks.capsule.model.ModerateCapsule;
 import tomiks.capsule.model.User;
-import tomiks.capsule.model.capsule.Capsule;
-import tomiks.capsule.model.capsule.CapsuleRequest;
-import tomiks.capsule.model.capsule.CapsuleRequestDelete;
+import tomiks.capsule.model.capsule.*;
 import tomiks.capsule.repository.CapsuleRepository;
+import tomiks.capsule.repository.ModerateCapsuleRepository;
 import tomiks.capsule.repository.UserRepository;
 
 import java.net.URI;
 import java.net.URISyntaxException;
+import java.util.Date;
 import java.util.List;
 import java.util.UUID;
 
 @Service
 @AllArgsConstructor
 public class CapsuleService {
+    private final ModerateCapsuleRepository moderateCapsuleRepository;
     private CapsuleRepository capsuleRepository;
     private UserRepository userRepository;
     private ReactConfig reactConfig;
@@ -72,13 +74,13 @@ public class CapsuleService {
         return capsuleRepository.findCapsulesByUser(user);
     }
 
-    public Capsule deleteCapsule(CapsuleRequestDelete capsule, User user) {
+    public Capsule deleteCapsule(CapsuleRequestDelete capsuleRequest, User user) {
 
-        if (user == null || capsule == null) {
+        if (user == null || capsuleRequest == null) {
             return null;
         }
 
-        return capsuleRepository.deleteCapsuleById(capsule.getCapsuleId(), user.getId());
+        return capsuleRepository.deleteCapsuleById(capsuleRequest.getCapsuleId(), user.getId()).orElse(null);
     }
 
     /**
@@ -88,7 +90,7 @@ public class CapsuleService {
      * @param user           - содержит данные о пользователе, создающем капсулу
      * @return возвращает созданную капсулу, либо null при неудаче создания капсулы
      */
-    public ResponseEntity<?> createCapsuleUrl(CapsuleRequest capsuleRequest, User user) {
+    public Capsule createCapsuleUrl(CapsuleRequest capsuleRequest, User user) {
         if (capsuleRequest == null || user == null || !capsuleRequest.isValid()) {
             return null;
         }
@@ -105,13 +107,13 @@ public class CapsuleService {
 
         capsule.setUser(user);
 
-        return ResponseEntity.ok(capsuleRepository.save(capsule));
+        return capsuleRepository.save(capsule);
     }
 
-    public HttpHeaders activateCapsule(String url, User user) throws URISyntaxException {
-        if (user == null) {
-            HttpHeaders headers = new HttpHeaders();
+    public HttpHeaders activateCapsule(String url, User user) {
+        HttpHeaders headers = new HttpHeaders();
 
+        if (user == null) {
             try {
                 headers.setLocation(new URI(reactConfig.getHost() + reactConfig.getLogin()));
             } catch (URISyntaxException e) {
@@ -119,10 +121,6 @@ public class CapsuleService {
             }
 
             return headers;
-        }
-
-        if (url == null || url.isEmpty()) {
-            return null;
         }
 
         Capsule capsule = capsuleRepository.findCapsuleByUrl(url);
@@ -136,14 +134,67 @@ public class CapsuleService {
 
         capsuleRepository.save(capsule);
 
-        HttpHeaders headers = new HttpHeaders();
+        headers.setLocation(URI.create(reactConfig.getHost() + reactConfig.getCapsule_list()));
 
-        try {
-            headers.setLocation(new URI(reactConfig.getHost() + reactConfig.getCapsule_list()));
-        } catch (URISyntaxException e) {
+        return headers;
+    }
+
+    public Capsule getUserCapsule(Long id, User user) {
+        if (id == null || user == null) {
             return null;
         }
 
-        return headers;
+        return capsuleRepository.findCapsuleByIdAndUser(id, user).orElse(null);
+    }
+
+    public Capsule updateCapsule(CapsuleRequestUpdate capsuleRequest, User user) {
+        if (capsuleRequest == null || user == null) {
+            return null;
+        }
+
+        Capsule capsule = getUserCapsule(capsuleRequest.getCapsuleId(), user);
+
+        if (capsule == null || capsule.getOpen_date().after(new Date(System.currentTimeMillis()))) {
+            return null;
+        }
+
+        capsule.setContent(capsuleRequest.getContent());
+        capsule.setModerated(false);
+        capsule.setEdited(true);
+
+        return capsuleRepository.save(capsule);
+    }
+
+    public Capsule moderateCapsule(CapsuleRequestModerate capsuleRequest, User user) {
+        if (capsuleRequest == null || user == null) {
+            return null;
+        }
+
+        Capsule capsule = capsuleRepository.findCapsuleById(capsuleRequest.getCapsuleId()).orElse(null);
+
+        if (capsule == null) {
+            return null;
+        }
+
+        if (capsuleRequest.isApproved()) {
+            capsule.setModerated(true);
+            capsule.setEdited(false);
+
+            return capsuleRepository.save(capsule);
+        }
+
+        capsule.setModerated(false);
+        capsule.setEdited(false);
+
+        ModerateCapsule moderateCapsule = new ModerateCapsule();
+
+        moderateCapsule.setCapsule(capsule);
+        moderateCapsule.setReject_type(capsuleRequest.getRejectType());
+        moderateCapsule.setRejection_reason(capsuleRequest.getRejectionReason());
+        moderateCapsule.setUser(user);
+
+        moderateCapsuleRepository.save(moderateCapsule);
+
+        return capsuleRepository.save(capsule);
     }
 }

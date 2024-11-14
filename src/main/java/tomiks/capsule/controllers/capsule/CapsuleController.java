@@ -6,11 +6,10 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
+import tomiks.capsule.config.roles.ModeratorRole;
 import tomiks.capsule.config.roles.UserRole;
 import tomiks.capsule.model.User;
-import tomiks.capsule.model.capsule.Capsule;
-import tomiks.capsule.model.capsule.CapsuleRequest;
-import tomiks.capsule.model.capsule.CapsuleRequestDelete;
+import tomiks.capsule.model.capsule.*;
 import tomiks.capsule.service.CapsuleService;
 
 import java.net.URISyntaxException;
@@ -29,7 +28,9 @@ public class CapsuleController {
         User user = SecurityContextHolder.getContext().getAuthentication().getPrincipal() instanceof User ?
                 (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal() : null;
 
-        return ResponseEntity.ok(capsuleService.createCapsule(capsule, user));
+        Capsule capsuleEntity = capsuleService.createCapsule(capsule, user);
+
+        return ResponseEntity.status(capsuleEntity == null ? HttpStatus.BAD_REQUEST : HttpStatus.OK).body(capsuleEntity);
     }
 
     @UserRole
@@ -38,7 +39,9 @@ public class CapsuleController {
         User user = SecurityContextHolder.getContext().getAuthentication().getPrincipal() instanceof User ?
                 (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal() : null;
 
-        return ResponseEntity.ok(capsuleService.createCapsuleUrl(capsule, user));
+        Capsule capsuleEntity = capsuleService.createCapsuleUrl(capsule, user);
+
+        return ResponseEntity.status(capsuleEntity == null ? HttpStatus.BAD_REQUEST : HttpStatus.OK).body(capsuleEntity);
     }
 
     @UserRole
@@ -56,12 +59,14 @@ public class CapsuleController {
         User user = SecurityContextHolder.getContext().getAuthentication().getPrincipal() instanceof User ?
                 (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal() : null;
 
-        return ResponseEntity.ok(capsuleService.deleteCapsule(capsule, user));
+        Capsule capsuleEntity = capsuleService.deleteCapsule(capsule, user);
+
+        return ResponseEntity.status(capsuleEntity == null ? HttpStatus.BAD_REQUEST : HttpStatus.OK).body(capsuleEntity);
     }
 
     @UserRole
     @GetMapping("/v1/activate_capsule")
-    public ResponseEntity<String> activateCapsule(@RequestParam(value = "url", defaultValue = "") String url) throws URISyntaxException {
+    public ResponseEntity<String> activateCapsule(@RequestParam(value = "url", defaultValue = "") String url) {
         User user = SecurityContextHolder.getContext().getAuthentication().getPrincipal() instanceof User ?
                 (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal() : null;
 
@@ -75,6 +80,28 @@ public class CapsuleController {
             return ResponseEntity.badRequest().body("Capsule is not found");
         }
 
-        return ResponseEntity.status(HttpStatus.OK).headers(result).body("Capsule is activated");
+        return ResponseEntity.status(HttpStatus.OK).headers(result).body("Capsule is activated OR Need Log In");
+    }
+
+    @UserRole
+    @PostMapping("/v1/update_capsule")
+    public ResponseEntity<?> updateCapsule(@RequestBody CapsuleRequestUpdate capsule) {
+        User user = SecurityContextHolder.getContext().getAuthentication().getPrincipal() instanceof User ?
+                (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal() : null;
+
+        Capsule capsuleEntity = capsuleService.updateCapsule(capsule, user);
+
+        return ResponseEntity.status(capsuleEntity == null ? HttpStatus.BAD_REQUEST : HttpStatus.OK).body(capsuleEntity);
+    }
+
+    @ModeratorRole
+    @PostMapping("/v1/moderate_capsule")
+    public ResponseEntity<?> moderateCapsule(@RequestBody CapsuleRequestModerate capsule) {
+        User user = SecurityContextHolder.getContext().getAuthentication().getPrincipal() instanceof User ?
+                (User) SecurityContextHolder.getContext().getAuthentication().getPrincipal() : null;
+
+        Capsule capsuleEntity = capsuleService.moderateCapsule(capsule, user);
+
+        return ResponseEntity.status(capsuleEntity == null ? HttpStatus.BAD_REQUEST : HttpStatus.OK).body(capsuleEntity);
     }
 }
