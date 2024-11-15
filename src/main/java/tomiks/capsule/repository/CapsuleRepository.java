@@ -1,5 +1,6 @@
 package tomiks.capsule.repository;
 
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -14,6 +15,9 @@ import java.util.Optional;
 public interface CapsuleRepository extends JpaRepository<Capsule, Long> {
     List<Capsule> findCapsulesByTargetAndModeratedIsTrue(User target);
     List<Capsule> findCapsulesByUser(User user);
+    List<Capsule> findAllByModeratedIsFalseAndEditedIsTrue(Pageable pageable);
+    List<Capsule> findAllByModeratedIsFalseAndEditedIsFalse(Pageable pageable);
+
     Optional<Capsule> findCapsuleById(Long id);
     Optional<Capsule> findCapsuleByIdAndUser(Long id, User user);
 
@@ -22,4 +26,6 @@ public interface CapsuleRepository extends JpaRepository<Capsule, Long> {
     Optional<Capsule> deleteCapsuleById(Long id, Long userId);
 
     Capsule findCapsuleByUrl(String url);
+
+
 }

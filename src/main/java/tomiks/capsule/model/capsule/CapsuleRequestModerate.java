@@ -8,6 +8,6 @@ import lombok.Setter;
 public class CapsuleRequestModerate {
     private Long capsuleId;
     private String rejectionReason;
-    private int rejectType;
-    private boolean isApproved;
+    private Integer rejectType;
+    private Boolean isApproved;
 }
