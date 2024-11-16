@@ -1,13 +1,7 @@
 package tomiks.capsule.model.capsule;
 
-import lombok.Getter;
-import lombok.Setter;
+import jakarta.validation.constraints.NotNull;
 
-@Getter
-@Setter
-public class CapsuleRequestModerate {
-    private Long capsuleId;
-    private String rejectionReason;
-    private Integer rejectType;
-    private Boolean isApproved;
+public record CapsuleRequestModerate(@NotNull Long capsuleId, @NotNull String rejectionReason,
+									 @NotNull Integer rejectType, @NotNull Boolean isApproved) {
 }

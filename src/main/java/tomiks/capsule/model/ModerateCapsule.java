@@ -12,9 +12,11 @@ public class ModerateCapsule {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(columnDefinition = "VARCHAR(1024)")
-    private String rejection_reason;
-    private int reject_type;
+    @Column(name = "rejection_reason", columnDefinition = "VARCHAR(1024)")
+    private String rejectionReason;
+
+    @Column(name = "rejection_type")
+    private int rejectType;
 
     @ManyToOne
     private User user;

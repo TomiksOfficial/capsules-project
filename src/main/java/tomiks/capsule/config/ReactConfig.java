@@ -9,6 +9,6 @@ import org.springframework.stereotype.Component;
 @ConfigurationProperties(prefix = "react.urls")
 public class ReactConfig {
     private String host;
-    private String capsule_list;
+    private String capsuleList;
     private String login;
 }

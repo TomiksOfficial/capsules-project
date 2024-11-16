@@ -1,32 +1,40 @@
 package tomiks.capsule.model.capsule;
 
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Null;
 import lombok.Getter;
 import lombok.Setter;
 
 @Setter
 @Getter
 public class CapsuleRequest {
-    private String name;
-    private String content;
-    private Long created_date;
-    private Long open_date;
 
+    @NotNull
+    @Min(4)
+    private String name;
+
+    @NotNull
+    @Max(2048)
+    private String content;
+
+    @NotNull
+    private Long createdDate;
+
+    @NotNull
+    private Long openDate;
+
+    @NotNull
     private Integer type;
 
+    @Null
     private String url = "";
 
-//    private User user;
-
+    @NotNull(groups = WithoutUrl.class)
     private Long target = null;
 
-    public boolean isValid() {
-        return name != null &&
-                !name.isEmpty() &&
-                content != null &&
-                !content.isEmpty() &&
-                created_date != null &&
-                open_date != null &&
-                type != null &&
-                url != null;
-    }
+    public interface WithoutUrl {}
+
+    public interface WithUrl {}
 }

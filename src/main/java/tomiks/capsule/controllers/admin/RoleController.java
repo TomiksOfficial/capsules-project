@@ -1,20 +1,18 @@
 package tomiks.capsule.controllers.admin;
 
-import jakarta.servlet.http.HttpServletRequest;
 import lombok.AllArgsConstructor;
-import org.springframework.http.HttpRequest;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.context.support.HttpRequestHandlerServlet;
+import tomiks.capsule.controllers.admin.model.RoleEdit;
 import tomiks.capsule.model.User;
 import tomiks.capsule.model.auth.Role;
 import tomiks.capsule.repository.RoleRepository;
 import tomiks.capsule.repository.UserRepository;
 
-import java.util.Map;
 import java.util.Optional;
 
 @RestController
@@ -31,35 +29,35 @@ public class RoleController {
     }
 
     @PostMapping("/add_role")
-    public ResponseEntity<String> addRole(@RequestBody Map<String, String> data) {
-        if (!data.containsKey("roleName") || !data.containsKey("emailTarget")) {
+    public ResponseEntity<String> addRole(@Validated @RequestBody RoleEdit data) {
+        if (data == null) {
             return ResponseEntity.badRequest().body("BAD CREDENTIALS");
         }
 
-        Optional<User> target = userRepository.findByEmail(data.get("emailTarget"));
+        Optional<User> target = userRepository.findByEmail(data.emailTarget());
 
         if (target.isEmpty()) {
             return ResponseEntity.status(404).body("User not found");
         }
 
-        target.get().getRoles().add(roleRepository.findRoleByName(data.get("roleName")).orElse(new Role(data.get("roleName"))));
+        target.get().getRoles().add(roleRepository.findRoleByName(data.roleName()).orElse(new Role(data.roleName())));
 
         return ResponseEntity.status(200).body("Role added");
     }
 
     @PostMapping("/remove_role")
-    public ResponseEntity<String> removeRole(@RequestBody Map<String, String> data) {
-        if (!data.containsKey("roleName") || !data.containsKey("emailTarget")) {
+    public ResponseEntity<String> removeRole(@Validated @RequestBody RoleEdit data) {
+        if (data == null) {
             return ResponseEntity.badRequest().body("BAD CREDENTIALS");
         }
 
-        Optional<User> target = userRepository.findByEmail(data.get("emailTarget"));
+        Optional<User> target = userRepository.findByEmail(data.emailTarget());
 
         if (target.isEmpty()) {
             return ResponseEntity.status(404).body("User not found");
         }
 
-        target.get().getRoles().remove(roleRepository.findRoleByName(data.get("roleName")).orElse(null));
+        target.get().getRoles().remove(roleRepository.findRoleByName(data.roleName()).orElse(null));
 
         return ResponseEntity.status(200).body("Role removes");
     }

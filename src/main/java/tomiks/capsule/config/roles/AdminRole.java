@@ -1,6 +1,5 @@
 package tomiks.capsule.config.roles;
 
-import jakarta.annotation.security.RolesAllowed;
 import org.springframework.security.access.prepost.PreAuthorize;
 
 import java.lang.annotation.ElementType;

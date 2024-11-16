@@ -1,9 +1,6 @@
 package tomiks.capsule.model.auth;
 
-import lombok.Getter;
+import jakarta.validation.constraints.NotNull;
 
-@Getter
-public final class UserRequestLogin {
-    private String login;
-    private String password;
+public record UserRequestLogin(@NotNull String login, @NotNull String password) {
 }

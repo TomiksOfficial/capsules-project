@@ -2,9 +2,7 @@ package tomiks.capsule.service;
 
 import lombok.AllArgsConstructor;
 import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpHeaders;
-import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import tomiks.capsule.config.ReactConfig;
 import tomiks.capsule.model.ModerateCapsule;
@@ -15,7 +13,7 @@ import tomiks.capsule.repository.ModerateCapsuleRepository;
 import tomiks.capsule.repository.UserRepository;
 
 import java.net.URI;
-import java.net.URISyntaxException;
+import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 import java.util.UUID;
@@ -36,7 +34,7 @@ public class CapsuleService {
 	 * @return возвращает созданную капсулу, либо null при неудаче создания капсулы
 	 */
 	public Capsule createCapsule(CapsuleRequest capsuleRequest, User user) {
-		if (capsuleRequest == null || user == null || !capsuleRequest.isValid()) {
+		if (capsuleRequest == null || user == null) {
 			return null;
 		}
 
@@ -61,7 +59,7 @@ public class CapsuleService {
 	public List<Capsule> getSelfCapsules(User user) {
 
 		if (user == null) {
-			return null;
+			return Collections.emptyList();
 		}
 
 		return capsuleRepository.findCapsulesByTargetAndModeratedIsTrue(user);
@@ -70,7 +68,7 @@ public class CapsuleService {
 	public List<Capsule> getSendCapsules(User user) {
 
 		if (user == null) {
-			return null;
+			return Collections.emptyList();
 		}
 
 		return capsuleRepository.findCapsulesByUser(user);
@@ -82,7 +80,7 @@ public class CapsuleService {
 			return null;
 		}
 
-		return capsuleRepository.deleteCapsuleById(capsuleRequest.getCapsuleId(), user.getId()).orElse(null);
+		return capsuleRepository.deleteCapsuleById(capsuleRequest.capsuleId(), user.getId()).orElse(null);
 	}
 
 	/**
@@ -93,7 +91,7 @@ public class CapsuleService {
 	 * @return возвращает созданную капсулу, либо null при неудаче создания капсулы
 	 */
 	public Capsule createCapsuleUrl(CapsuleRequest capsuleRequest, User user) {
-		if (capsuleRequest == null || user == null || !capsuleRequest.isValid()) {
+		if (capsuleRequest == null || user == null) {
 			return null;
 		}
 
@@ -116,19 +114,14 @@ public class CapsuleService {
 		HttpHeaders headers = new HttpHeaders();
 
 		if (user == null) {
-			try {
-				headers.setLocation(new URI(reactConfig.getHost() + reactConfig.getLogin()));
-			} catch (URISyntaxException e) {
-				return null;
-			}
-
+			headers.setLocation(URI.create(reactConfig.getHost() + reactConfig.getLogin()));
 			return headers;
 		}
 
 		Capsule capsule = capsuleRepository.findCapsuleByUrl(url);
 
 		if (capsule == null) {
-			return null;
+			return headers;
 		}
 
 		capsule.setTarget(user);
@@ -136,7 +129,7 @@ public class CapsuleService {
 
 		capsuleRepository.save(capsule);
 
-		headers.setLocation(URI.create(reactConfig.getHost() + reactConfig.getCapsule_list()));
+		headers.setLocation(URI.create(reactConfig.getHost() + reactConfig.getCapsuleList()));
 
 		return headers;
 	}
@@ -154,13 +147,13 @@ public class CapsuleService {
 			return null;
 		}
 
-		Capsule capsule = getUserCapsule(capsuleRequest.getCapsuleId(), user);
+		Capsule capsule = getUserCapsule(capsuleRequest.capsuleId(), user);
 
-		if (capsule == null || capsule.getOpen_date().after(new Date(System.currentTimeMillis()))) {
+		if (capsule == null || capsule.getOpenDate().after(new Date(System.currentTimeMillis()))) {
 			return null;
 		}
 
-		capsule.setContent(capsuleRequest.getContent());
+		capsule.setContent(capsuleRequest.content());
 		capsule.setModerated(false);
 		capsule.setEdited(true);
 
@@ -172,13 +165,13 @@ public class CapsuleService {
 			return null;
 		}
 
-		Capsule capsule = capsuleRepository.findCapsuleById(capsuleRequest.getCapsuleId()).orElse(null);
+		Capsule capsule = capsuleRepository.findCapsuleById(capsuleRequest.capsuleId()).orElse(null);
 
 		if (capsule == null) {
 			return null;
 		}
 
-		if (capsuleRequest.getIsApproved()) {
+		if (capsuleRequest.isApproved()) {
 			capsule.setModerated(true);
 			capsule.setEdited(false);
 
@@ -191,8 +184,8 @@ public class CapsuleService {
 		ModerateCapsule moderateCapsule = new ModerateCapsule();
 
 		moderateCapsule.setCapsule(capsule);
-		moderateCapsule.setReject_type(capsuleRequest.getRejectType());
-		moderateCapsule.setRejection_reason(capsuleRequest.getRejectionReason());
+		moderateCapsule.setRejectType(capsuleRequest.rejectType());
+		moderateCapsule.setRejectionReason(capsuleRequest.rejectionReason());
 		moderateCapsule.setUser(user);
 
 		moderateCapsuleRepository.save(moderateCapsule);

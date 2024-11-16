@@ -20,8 +20,12 @@ public class Capsule {
 
     private boolean moderated;
     private boolean edited = true;
-    private java.sql.Date created_date;
-    private java.sql.Date open_date;
+
+    @Column(name = "created_date")
+    private java.sql.Date createdDate;
+
+    @Column(name = "open_date")
+    private java.sql.Date openDate;
 
     /**
      * type: 1/2/...
@@ -47,8 +51,8 @@ public class Capsule {
         name = capsuleRequest.getName();
         content = capsuleRequest.getContent();
         moderated = false;
-        created_date = new java.sql.Date(capsuleRequest.getCreated_date());
-        open_date = new java.sql.Date(capsuleRequest.getOpen_date());
+        createdDate = new java.sql.Date(capsuleRequest.getCreatedDate());
+        openDate = new java.sql.Date(capsuleRequest.getOpenDate());
         type = capsuleRequest.getType();
         url = capsuleRequest.getUrl();
     }

@@ -1,10 +1,6 @@
 package tomiks.capsule.model.capsule;
 
-import lombok.Getter;
-import lombok.Setter;
+import jakarta.validation.constraints.NotNull;
 
-@Getter
-@Setter
-public class CapsuleRequestDelete {
-    private Long capsuleId;
+public record CapsuleRequestDelete(@NotNull Long capsuleId) {
 }

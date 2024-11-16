@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
+import lombok.NoArgsConstructor;
 import org.hibernate.annotations.UuidGenerator;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -17,6 +18,7 @@ import java.util.Set;
 @Entity
 @Table(name = "customers")
 @EqualsAndHashCode(exclude = {"roles"})
+@NoArgsConstructor
 public class User implements UserDetails {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -31,15 +33,19 @@ public class User implements UserDetails {
     @Column(unique = true)
     private String email;
 
-    private int count_capsule = 0;
+    @Column(name = "count_capsule")
+    private int countCapsule = 0;
     private boolean blocked = false;
-    private Date registration_date = new Date(System.currentTimeMillis());
 
-    @Column(unique = true, columnDefinition = "VARCHAR(256)")
+    @Column(name = "registration_date")
+    private Date registrationDate = new Date(System.currentTimeMillis());
+
+    @Column(name = "api_key", unique = true, columnDefinition = "VARCHAR(256)")
     @UuidGenerator
-    private String api_key;
+    private String apiKey;
 
-    private Date last_login_date = null;
+    @Column(name = "last_login_date")
+    private Date lastLoginDate = null;
 
     @ManyToMany(fetch = FetchType.EAGER, cascade = {CascadeType.MERGE, CascadeType.PERSIST})
     @JoinTable(
@@ -62,5 +68,11 @@ public class User implements UserDetails {
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
         return getRoles();
+    }
+
+    public User(String username, String email, String password) {
+        this.username = username;
+        this.email = email;
+        this.password = password;
     }
 }
