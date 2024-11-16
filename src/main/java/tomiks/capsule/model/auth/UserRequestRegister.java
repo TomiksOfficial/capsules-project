@@ -1,6 +1,6 @@
 package tomiks.capsule.model.auth;
 
-import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.NotBlank;
 
-public record UserRequestRegister(@NotNull String username, @NotNull String email, @NotNull String password) {
+public record UserRequestRegister(@NotBlank String username, @NotBlank String email, @NotBlank String password) {
 }
