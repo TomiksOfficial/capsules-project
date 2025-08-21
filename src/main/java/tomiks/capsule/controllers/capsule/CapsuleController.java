@@ -56,18 +56,17 @@ public class CapsuleController {
 		User user = userService.getCurrentUser();
 
 		return Boolean.TRUE.equals(self) ? ResponseEntity.ok(capsuleService.getSelfCapsules(user))
-					: ResponseEntity.ok(capsuleService.getSendCapsules(user));
+										 : ResponseEntity.ok(capsuleService.getSendCapsules(user));
 	}
 
 	@UserRole
 	@PostMapping("/v1/delete_capsule")
-	public ResponseEntity<Capsule> deleteCapsule(@Validated @RequestBody CapsuleRequestDelete capsule) {
+	public ResponseEntity<String> deleteCapsule(@Validated @RequestBody CapsuleRequestDelete capsule) {
 		User user = userService.getCurrentUser();
 
-		Capsule capsuleEntity = capsuleService.deleteCapsule(capsule, user);
-
-		return ResponseEntity.status(capsuleEntity == null ? HttpStatus.BAD_REQUEST : HttpStatus.OK)
-							 .body(capsuleEntity);
+		return ResponseEntity.status(
+									 capsuleService.deleteCapsule(capsule, user) == 0 ? HttpStatus.BAD_REQUEST : HttpStatus.OK)
+							 .body("success delete");
 	}
 
 	@UserRole
@@ -79,13 +78,15 @@ public class CapsuleController {
 			return ResponseEntity.badRequest().body("Url is empty");
 		}
 
-		HttpHeaders result = capsuleService.activateCapsule(url, user);
+		if (user == null) {
+			return ResponseEntity.status(HttpStatus.FORBIDDEN).body("Need Log IN");
+		}
 
-		if (result == null) {
+		if (!capsuleService.activateCapsule(url, user)) {
 			return ResponseEntity.badRequest().body("Capsule is not found");
 		}
 
-		return ResponseEntity.status(HttpStatus.OK).headers(result).body("Capsule is activated OR Need Log In");
+		return ResponseEntity.status(HttpStatus.OK).body("Capsule is activated");
 	}
 
 	@UserRole

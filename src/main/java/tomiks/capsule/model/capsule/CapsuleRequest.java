@@ -32,6 +32,7 @@ public class CapsuleRequest {
     private String url = "";
 
     @NotNull(groups = WithoutUrl.class)
+    @Null(groups = WithUrl.class)
     private Long target = null;
 
     public interface WithoutUrl {}

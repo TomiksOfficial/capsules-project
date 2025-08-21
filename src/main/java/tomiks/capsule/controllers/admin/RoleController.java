@@ -23,6 +23,7 @@ public class RoleController {
     private final RoleRepository roleRepository;
     private final UserRepository userRepository;
 
+
     @PostMapping("/create_role")
     public void createRole(@RequestBody String roleName) {
         roleRepository.save(new Role(roleName));

@@ -38,9 +38,9 @@ public class CapsuleService {
 			return null;
 		}
 
-		if (user.getId().equals(capsuleRequest.getTarget())) {
-			return null;
-		}
+//		if (user.getId().equals(capsuleRequest.getTarget())) {
+//			return null;
+//		}
 
 		User target = userRepository.findById(capsuleRequest.getTarget()).orElse(null);
 
@@ -74,13 +74,13 @@ public class CapsuleService {
 		return capsuleRepository.findCapsulesByUser(user);
 	}
 
-	public Capsule deleteCapsule(CapsuleRequestDelete capsuleRequest, User user) {
+	public Integer deleteCapsule(CapsuleRequestDelete capsuleRequest, User user) {
 
 		if (user == null || capsuleRequest == null) {
-			return null;
+			return 0;
 		}
 
-		return capsuleRepository.deleteCapsuleById(capsuleRequest.capsuleId(), user.getId()).orElse(null);
+		return capsuleRepository.deleteCapsuleById(capsuleRequest.id(), user.getId());
 	}
 
 	/**
@@ -95,9 +95,9 @@ public class CapsuleService {
 			return null;
 		}
 
-		if (user.getId().equals(capsuleRequest.getTarget())) {
-			return null;
-		}
+//		if (user.getId().equals(capsuleRequest.getTarget())) {
+//			return null;
+//		}
 
 		do {
 			capsuleRequest.setUrl(UUID.randomUUID().toString());
@@ -110,18 +110,11 @@ public class CapsuleService {
 		return capsuleRepository.save(capsule);
 	}
 
-	public HttpHeaders activateCapsule(String url, User user) {
-		HttpHeaders headers = new HttpHeaders();
-
-		if (user == null) {
-			headers.setLocation(URI.create(reactConfig.getHost() + reactConfig.getLogin()));
-			return headers;
-		}
-
+	public Boolean activateCapsule(String url, User user) {
 		Capsule capsule = capsuleRepository.findCapsuleByUrl(url);
 
 		if (capsule == null) {
-			return headers;
+			return false;
 		}
 
 		capsule.setTarget(user);
@@ -129,9 +122,7 @@ public class CapsuleService {
 
 		capsuleRepository.save(capsule);
 
-		headers.setLocation(URI.create(reactConfig.getHost() + reactConfig.getCapsuleList()));
-
-		return headers;
+		return true;
 	}
 
 	public Capsule getUserCapsule(Long id, User user) {
@@ -149,11 +140,19 @@ public class CapsuleService {
 
 		Capsule capsule = getUserCapsule(capsuleRequest.capsuleId(), user);
 
-		if (capsule == null || capsule.getOpenDate().after(new Date(System.currentTimeMillis()))) {
+		//  || capsule.getOpenDate().after(new Date(System.currentTimeMillis())) <- надо обдумать это волшебство
+		if (capsule == null) {
 			return null;
 		}
 
 		capsule.setContent(capsuleRequest.content());
+
+		if (capsuleRequest.openDate() != null) {
+			capsule.setOpenDate(new java.sql.Date(capsuleRequest.openDate()));
+		}
+
+		capsule.setName(capsuleRequest.name());
+
 		capsule.setModerated(false);
 		capsule.setEdited(true);
 
